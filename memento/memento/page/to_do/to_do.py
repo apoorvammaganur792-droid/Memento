@@ -81,7 +81,6 @@ def add_todo(doctype, task_id, todo):
 	text = (todo or "").strip()
 	if not text:
 		frappe.throw(_("Todo cannot be empty"))
-
 	body = html.escape(text).replace("\n", "<br>")
 	doc = frappe.get_doc(
 		{
