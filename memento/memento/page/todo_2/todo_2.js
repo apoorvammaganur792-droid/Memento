@@ -130,7 +130,6 @@ class MementoTodos {
 
 
         main.on("keydown", "#todo-input", (e) => {
-
             if (e.ctrlKey && e.key === "Enter") {
                 e.preventDefault();
                 this.create_todo();
@@ -140,11 +139,8 @@ class MementoTodos {
 
 
         main.on("click", ".todo-filter", (e) => {
-
             this.filter = $(e.currentTarget).data("filter");
-
             main.find(".todo-filter").removeClass("active");
-
             $(e.currentTarget).addClass("active");
 
             this.render_todos();
@@ -160,9 +156,7 @@ class MementoTodos {
         main.on("change", ".todo-checkbox", (e) => {
 
             const checkbox = $(e.currentTarget);
-
             const name = checkbox.data("name");
-
             const status = checkbox.is(":checked")
                 ? "Closed"
                 : "Open";
@@ -177,17 +171,12 @@ class MementoTodos {
     async load_todos() {
 
         try {
-
             const response = await frappe.call({
                 method: "memento.memento.page.todo_2.todo_2.get_my_todos"
             });
-
             this.todos = response.message || [];
-
             this.render_todos();
-
             this.update_stats();
-
         } catch (error) {
 
             frappe.msgprint(

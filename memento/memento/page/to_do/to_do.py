@@ -3,7 +3,7 @@ import re
 
 import frappe
 from frappe import _
-from frappe.utils import cint, get_fullname, now_datetime
+from frappe.utils import cint, get_fullname,now_datetime
 
 
 def _check(doctype, name):
@@ -24,37 +24,36 @@ def _row(c):
 	return {
 		"name": c.name,
 		"text": _plain(c.todo),
-		"owner": c.owner,
-		"full_name": get_fullname(c.owner),
+		"owner": c.allocated_to,
+		"full_name": get_fullname(c.allocated_to),
 		"creation": c.creation,
-		"todo_done": cint(c.get("todo_done")),
-		"todo_done_on": c.get("todo_done_on"),
+		"todo_done": cint(c.get("status")),
+		"todo_done_on": c.get("end_on"),
 	}
+
+	return {
+			"name": c.name,
+			"text": _plain(c.todo),
+			"owner": c.owner,
+			"full_name": get_fullname(c.owner),
+			"creation": c.creation,
+			"todo_done": cint(c.get("todo_done")),
+			"todo_done_on": c.get("todo_done_on"),
+		}
 
 
 def _load(name):
-	c = frappe.db.get_value(
-		"ToDo Table",
-		name,
-		["name", "user", "parent", "parenttype"],
-		as_dict=True,
-	)
+	c = frappe.db.get_value("Daily ToDo",name,["name", "allocated_by","allocated_to","todo","start_on","end_on"],as_dict=True)
 	if not c:
 		frappe.throw(_("Todo not found"), frappe.DoesNotExistError)
 	_check(c.parent, c.parenttype)
 	return c
 
-
 @frappe.whitelist()
 def get_todos(task_id, doctype):
 	_check(doctype, task_id)
-	rows = frappe.get_all(
-		"ToDo Table",
-		filters={
-			"parent": task_id,
-			"parenttype": doctype,
-		},
-		fields=["name", "todo", "user", "start_on","end_on","status","total_duration","creation"],
+	rows = frappe.get_all("Daily ToDo",filters={},
+		fields=["name", "todo", "allocated_to","allocated_by","start_on","end_on","status","total_duration","creation"],
 		order_by="creation asc",
 	)
 	return [_row(r) for r in rows]
@@ -76,19 +75,19 @@ def get_todos(task_id, doctype):
 
 
 @frappe.whitelist()
-def add_todo(doctype, task_id, todo):
+def add_todo(todo):
 	# _check(reference_doctype, reference_name)
 	text = (todo or "").strip()
 	if not text:
 		frappe.throw(_("Todo cannot be empty"))
 	body = html.escape(text).replace("\n", "<br>")
+
 	doc = frappe.get_doc(
 		{
-			"doctype": "ToDo Table",
+			"doctype": "Daily ToDo",
+			"start_on":now_datetime(),
 			"todo":text,
-			"parent": task_id,
-			"parenttype": doctype,
-			"user": frappe.session.user,
+			"allocated_to": frappe.session.user,
 			"status": 0
 		}
 	)
@@ -101,7 +100,11 @@ def set_done(name, done):
 	_load(name)
 	done = cint(done)
 	on = now_datetime() if done else None
-	frappe.db.set_value("ToDo Table", name, {"status": done, "end_on": on})
+	doc = frappe.get_doc("Daily ToDo",name)
+	doc.status = done
+	doc.end_on = on
+	doc.save()
+	frappe.db.commit()
 	return {"todo_done": done, "todo_done_on": on}
 
 
@@ -110,4 +113,18 @@ def delete_todo(name):
 	c = _load(name)
 	if c.owner != frappe.session.user and "System Manager" not in frappe.get_roles():
 		frappe.throw(_("You can only delete your own todos"), frappe.PermissionError)
-	frappe.delete_doc("ToDo Table", name, ignore_permissions=True, force=True)
+	frappe.delete_doc("Daily ToDo", name, ignore_permissions=True, force=True)
+
+
+@frappe.whitelist()
+def update_todo(name, todo):
+	row = _load(name)
+	if row.allocated_by != frappe.session.user and "System Manager" not in frappe.get_roles():
+		frappe.throw(_("You can only edit your own todos"), frappe.PermissionError)
+
+	text = (todo or "").strip()
+	if not text:
+		frappe.throw(_("Todo cannot be empty"))
+
+	frappe.db.set_value("Daily ToDo", name, "todo", text)
+	return {"text": text}

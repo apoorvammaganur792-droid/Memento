@@ -21,7 +21,6 @@ frappe.pages["todo-3"].on_page_load = function (wrapper) {
 
 
 class MementoTodos {
-
     constructor(wrapper) {
         this.wrapper = $(wrapper);
         this.page = frappe.ui.make_app_page({
@@ -32,6 +31,7 @@ class MementoTodos {
 
         this.todos = [];
         this.filter = "All";
+        this.task_id = "TSK-24-10-2026-30"
 
         this.make_layout();
         this.bind_events();
@@ -42,7 +42,7 @@ class MementoTodos {
     make_layout() {
 
         const todo_icon=`<div class="todo-header-icon"><i class="fa fa-check-square-o"></i></div>`
-        $(".container .page-head-content").prepend(todo_icon);
+        $(".container .page-head-content .page-title").prepend(todo_icon);
 
 
         this.page.main.html(`<div class="todo-layout">
@@ -158,7 +158,6 @@ class MementoTodos {
         });
 
         main.on("keydown", "#todo-input", (e) => {
-
             if (e.ctrlKey && e.key === "Enter") {
                 e.preventDefault();
                 this.create_todo();
@@ -168,15 +167,10 @@ class MementoTodos {
 
 
         main.on("click", ".todo-filter", (e) => {
-
             this.filter = $(e.currentTarget).data("filter");
-
             main.find(".todo-filter").removeClass("active");
-
             $(e.currentTarget).addClass("active");
-
             this.render_todos();
-
         });
 
 
@@ -186,19 +180,11 @@ class MementoTodos {
 
 
         main.on("change", ".todo-checkbox", (e) => {
-
             const checkbox = $(e.currentTarget);
-
             const name = checkbox.data("name");
-
             const status = checkbox.is(":checked") ? 1 : 0;
-
             this.update_status(name, status, checkbox);
-
         });
-
-
-
 
         // Start editing
         main.on("click", ".todo-edit-btn", (e) => {
@@ -245,29 +231,17 @@ class MementoTodos {
     }
 
 
-
-
-
     async load_todos() {
-
         try {
-
-            const response = await frappe.call({
-                method: "memento.memento.page.todo_2.todo_2.get_my_todos"
-            });
-
+            const response = await frappe.call({method: "memento.memento.page.todo_3.todo_3.get_my_todos",args:{task_id:this.task_id}});
             this.todos = response.message || [];
-
+            console.log((this.todos));
             this.render_todos();
-
             this.update_stats();
-
         } catch (error) {
-
             frappe.msgprint(
                 __("Unable to load your tasks.")
             );
-
         }
 
     }
@@ -291,16 +265,12 @@ class MementoTodos {
             return;
         }
 
-
         const button = this.page.main.find(".add-todo-btn");
-
         button.prop("disabled", true);
 
-
         try {
-
             await frappe.call({
-                method: "memento.memento.page.todo_2.todo_2.create_todo",
+                method: "memento.memento.page.todo_3.todo_3.create_todo",
                 args: {
                     description: description
                 }
@@ -309,9 +279,7 @@ class MementoTodos {
             input.val("");
 
             await this.load_todos();
-
             this.scroll_to_bottom();
-
             input.focus();
 
             frappe.show_alert({
@@ -331,13 +299,9 @@ class MementoTodos {
 
     }
 
-
     async update_status(name, status, checkbox) {
-
         checkbox.prop("disabled", true);
-
         try {
-
             await frappe.call({
                 method: "memento.memento.page.todo_3.todo_3.update_todo_status",
                 args: {
@@ -347,7 +311,6 @@ class MementoTodos {
             });
 
             await this.load_todos();
-
             frappe.show_alert({
                 message: status === "True"
                     ? __("Task completed!")
@@ -485,9 +448,7 @@ class MementoTodos {
 
             const completed = todo.status === "Closed";
 
-            const description = frappe.utils.escape_html(
-                todo.description || ""
-            );
+            const to_do = frappe.utils.escape_html(todo.todo || "");
 
             const created = todo.creation
                 ? frappe.datetime.str_to_user(todo.creation)
@@ -513,7 +474,7 @@ class MementoTodos {
                         <div class="todo-description-view">
 
                             <div class="todo-description">
-                                ${description}
+                                ${to_do}
                             </div>
 
                             <div class="todo-item-meta">
@@ -680,7 +641,7 @@ class MementoTodos {
         `);
 
         editor.find(".todo-edit-textarea")
-            .val(todo.description || "");
+            .val(todo.todo || "");
 
         view.replaceWith(editor);
 
@@ -733,11 +694,12 @@ class MementoTodos {
 
             const response = await frappe.call({
 
-                method: "memento.memento.page.todo_3.todo_3.update_todo_description",
+                method: "memento.memento.page.todo_3.todo_3.update_todo",
 
                 args: {
+                    task_id:task_id,
                     name: name,
-                    description: description
+                    todo: description
                 }
 
             });
@@ -750,7 +712,7 @@ class MementoTodos {
             );
 
             if (todo) {
-                todo.description = updated.description;
+                todo.todo = updated.todo;
                 todo.modified = updated.modified;
             }
 
@@ -759,19 +721,14 @@ class MementoTodos {
 
             const view = $(`
                 <div class="todo-description-view">
-
                     <div class="todo-description"></div>
-
                     <div class="todo-item-meta">
-
                         <span class="todo-status-label">
                             ${completed ? "Completed" : "Pending"}
                         </span>
-
                     </div>
 
                     <div class="todo-item-actions">
-
                         <button class="todo-edit-btn"
                             data-name="${frappe.utils.escape_html(name)}">
                             <i class="fa fa-pencil"></i>
@@ -783,14 +740,13 @@ class MementoTodos {
                             <i class="fa fa-trash-o"></i>
                             Delete
                         </button>
-
                     </div>
 
                 </div>
             `);
 
             view.find(".todo-description")
-                .text(updated.description);
+                .text(updated.todo);
 
             editor.replaceWith(view);
 
@@ -800,11 +756,8 @@ class MementoTodos {
             });
 
         } catch (error) {
-
             saveButton.prop("disabled", false).text(__("Save"));
-
             // Keep editor open if saving fails.
-
         }
 
     }

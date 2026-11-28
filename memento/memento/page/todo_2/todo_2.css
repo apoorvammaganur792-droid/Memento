@@ -8,9 +8,6 @@
     --todo-primary: var(--primary);
 }
 
-
-
-
 .memento-todos {
     --todo-border: var(--border-color);
     --todo-muted: var(--text-muted);

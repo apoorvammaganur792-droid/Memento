@@ -4,7 +4,7 @@
  "docstatus": 0,
  "doctype": "Page",
  "idx": 0,
- "modified": "2026-07-16 00:33:03.633609",
+ "modified": "2026-11-28 20:11:28.874567",
  "modified_by": "Administrator",
  "module": "Memento",
  "name": "to-do",
@@ -15,5 +15,5 @@
  "standard": "Yes",
  "style": null,
  "system_page": 0,
- "title": "ToDo"
+ "title": "Daily ToDo"
 }

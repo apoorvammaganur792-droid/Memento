@@ -1,342 +1,14 @@
-// frappe.pages['to-do'].on_page_load = function(wrapper) {
-// 	new ToDo(wrapper);
-// }
-
-// class ToDo{
-
-// 	constructor(wrapper) {
-//         this.wrapper = wrapper;
-//         this.init();
-//     }
-
-	
-
-// 	async init() {
-//         this.page = frappe.ui.make_app_page({
-//             parent: this.wrapper,
-//             title: 'ToDo',
-//             single_column: true
-//         })
-
-// 		this.theme = await frappe.xcall("memento.api.get_theme");
-// 		this.last_theme = "todo"
-
-// 		console.log("init : ",this.theme);
-		
-
-
-//         this.renderT();
-// 		// await this.theTheme() // wait here
-		
-// 		this.getTodos()
-// 		this.standerd()
-// 		this.light()
-// 		this.darker()
-// 		// this.changeTheme()
-// 		this.deletecheck()
-// 		this.addToDo()
-//     }
-
-	
-// 	renderT() {
-//         localStorage.clear();
-
-//         //  this.page-head flex.empty();
-//          $('footer').remove();
-//          $('#build-events-overlay').remove()
-//         //   $('#body').remove()
-
-//         $(".page-head").html("")
-
-// 		let header = `<div id = "header">
-// 				<div class="flexrow-container">
-// 					<div class="standard-theme theme-selector"></div>
-// 					<div class="light-theme theme-selector"></div>
-// 					<div class="darker-theme theme-selector"></div>
-// 				</div>
-// 				<h1 id="title">Just do it.<div id="border"></div></h1>
-// 			</div>
-// 		`
-
-// 		$(".page-head").append(header)
-
-// 		let form= `<div id="form">
-// 			<form>
-// 				<input class="todo-input" type="text" placeholder="Add a task.">
-// 				<button class="todo-btn" type="submit">To Do</button>
-// 			</form>
-// 		</div>`
-
-// 		$(".page-body").append(form)
-
-// 		let unorder_list = `<div id="myUnOrdList">
-// 			<ul class="todo-list">
-// 				<!-- (Basic Format)
-// 				<div class="todo">
-// 					items added to this list:
-// 					<li></li>
-// 					<button>delete</button>
-// 					<button>check</button>
-// 				</div> -->
-// 			</ul>
-// 		</div>`
-// 		$(".page-content").append(unorder_list)
-//     }
-
-
-
-	
-// 	addToDo(){
-// 		console.log("addToDo : ",this.theme);
-		
-// 		let self = this
-// 		const toDoInput = document.querySelector('.todo-input');
-// 		const toDoList = document.querySelector('.todo-list');
-// 		// let savedTheme = localStorage.getItem('savedTheme');  this.theme
-
-// 		// console.log("the theme",savedTheme);
-		
-// 		self.changeTheme(this.theme)
-
-// 		$(document).on("click", ".todo-btn", function (event) {
-// 			event.preventDefault();
-// 			console.log("hello and the theme", self.theme);
-// 			console.log("and last theme is", self.last_theme);
-
-
-// 			const toDoDiv = document.createElement("div");
-//     		toDoDiv.classList.add('todo', `${self.theme}-todo`);
-// 			// Create LI
-//     		const newToDo = document.createElement('li');
-
-// 			if (toDoInput.value === '') {
-// 					alert("You must write something!");
-// 				} 
-// 			else {
-// 				// newToDo.innerText = "hey";
-// 				newToDo.innerText = toDoInput.value;
-// 				newToDo.classList.add('todo-item');
-// 				toDoDiv.appendChild(newToDo);
-
-// 				// Adding to local storage;
-// 				self.savelocal(toDoInput.value);
-
-// 				// check btn;
-// 				const checked = document.createElement('button');
-// 				checked.innerHTML = '<i class="fas fa-check"></i>';
-// 				checked.classList.add('check-btn', `${self.theme}-button`);
-// 				toDoDiv.appendChild(checked);
-// 				// delete btn;
-// 				const deleted = document.createElement('button');
-// 				deleted.innerHTML = '<i class="fas fa-trash"></i>';
-// 				deleted.classList.add('delete-btn', `${self.theme}-button`);
-// 				toDoDiv.appendChild(deleted);
-
-// 				console.log("todo div",toDoDiv);
-				
-
-// 				// Append to list;
-// 				toDoList.appendChild(toDoDiv);
-
-// 				// CLearing the input;
-// 				toDoInput.value = '';
-// 			}
-// 		})
-// 	}
-
-// 	standerd(){
-// 		let self = this
-// 		$(document).on("click", ".standard-theme", function (event) {
-// 			console.log("clicked standard");
-// 			self.changeTheme("standard")
-// 		})
-// 	}
-
-// 	light(){
-// 		let self = this
-// 		$(document).on("click", ".light-theme", function (event) {
-// 			console.log("clicked light");
-// 			self.changeTheme("light")
-// 		})
-// 	}
-
-// 	darker(){
-// 		let self = this
-// 		$(document).on("click", ".darker-theme", function (event) {
-// 			console.log("clicked darker");
-// 			self.changeTheme("darker")
-// 		})
-// 	}
-
-// 	deletecheck(){
-// 		let self = this
-// 		$(document).on("click", ".todo-list", function (event) {
-// 			console.log("delete check");
-
-// 			const item = event.target;
-
-// 			// delete
-// 			if(item.classList[0] === 'delete-btn')
-// 			{
-// 				// item.parentElement.remove();
-// 				// animation
-// 				item.parentElement.classList.add("fall");
-
-// 				//removing local todos;
-// 				self.removeLocalTodos(item.parentElement);
-
-// 				item.parentElement.addEventListener('transitionend', function(){
-// 					item.parentElement.remove();
-// 				})
-// 			}
-
-// 			// check
-// 			if(item.classList[0] === 'check-btn')
-// 			{
-// 				item.parentElement.classList.toggle("completed");
-// 			}
-// 		})
-// 	}
-
-// 	savelocal(todo){
-// 		console.log("inside todod");
-		
-// 		let todos;
-// 		if(localStorage.getItem('todos') === null) {
-// 			todos = [];
-// 		}
-// 		else {
-// 			todos = JSON.parse(localStorage.getItem('todos'));
-// 		}
-// 		todos.push(todo);
-// 		localStorage.setItem('todos', JSON.stringify(todos));
-// 	}
-
-// 	getTodos() {
-// 		//Check: if item/s are there;
-// 		console.log("inside get todos");
-		
-// 		let todos;
-// 		if(localStorage.getItem('todos') === null) {
-// 			todos = [];
-// 		}
-// 		else {
-// 			todos = JSON.parse(localStorage.getItem('todos'));
-
-// 			console.log("todos",todos);
-// 			console.log("savedTheme",savedTheme);
-// 		}
-
-// 		todos.forEach(function(todo) {
-// 			// toDo DIV;
-// 			const toDoDiv = document.createElement("div");
-// 			toDoDiv.classList.add("todo",`${savedTheme}-todo`);
-
-// 			// Create LI
-// 			const newToDo = document.createElement('li');
-			
-// 			newToDo.innerText = todo;
-// 			newToDo.classList.add('todo-item');
-// 			toDoDiv.appendChild(newToDo);
-
-// 			// check btn;
-// 			const checked = document.createElement('button');
-// 			checked.innerHTML = '<i class="fas fa-check"></i>';
-// 			checked.classList.add("check-btn", `${savedTheme}-button`);
-// 			toDoDiv.appendChild(checked);
-// 			// delete btn;
-// 			const deleted = document.createElement('button');
-// 			deleted.innerHTML = '<i class="fas fa-trash"></i>';
-// 			deleted.classList.add("delete-btn", `${savedTheme}-button`);
-// 			toDoDiv.appendChild(deleted);
-// 			// Append to list;
-// 			toDoList.appendChild(toDoDiv);
-// 		});
-// 	}
-
-// 	removeLocalTodos(todo){
-// 		//Check: if item/s are there;
-// 		let todos;
-// 		if(localStorage.getItem('todos') === null) {
-// 			todos = [];
-// 		}
-// 		else {
-// 			todos = JSON.parse(localStorage.getItem('todos'));
-// 		}
-
-// 		const todoIndex =  todos.indexOf(todo.children[0].innerText);
-// 		// console.log(todoIndex);
-// 		todos.splice(todoIndex, 1);
-// 		// console.log(todos);
-// 		localStorage.setItem('todos', JSON.stringify(todos));
-// 	}
-
-// 	changeTheme(color) {
-// 		// localStorage.setItem('savedTheme', color);
-// 		// let savedTheme = localStorage.getItem('savedTheme');
-
-// 		console.log("changeTheme : ",color);
-// 		console.log("last_theme",this.last_theme);
-
-// 		let class_name = `.${this.last_theme}-input`
-
-// 		console.log("class_name",class_name);
-		
-
-// 		document.body.className = color;
-// 		// Change blinking cursor for darker theme:
-// 		color === 'darker' ? 
-// 			document.getElementById('title').classList.add('darker-title')
-// 			: document.getElementById('title').classList.remove('darker-title');
-
-// 		console.log(`${color}-input`);
-
-// 		document.querySelector(class_name).className = `${color}-input`;
-
-		
-
-// 		console.log("last_theme was ",this.last_theme);
-
-
-// 		this.last_theme  = color
-
-// 		// Change todo color without changing their status (completed or not):
-// 		document.querySelectorAll('.todo').forEach(todo => {
-// 			Array.from(todo.classList).some(item => item === 'completed') ? 
-// 				todo.className = `todo ${color}-todo completed`
-// 				: todo.className = `todo ${color}-todo`;
-// 		});
-// 		// Change buttons color according to their type (todo, check or delete):
-// 		document.querySelectorAll('button').forEach(button => {
-// 			Array.from(button.classList).some(item => {
-// 				console.log("item",item);
-				
-// 				if (item === 'check-btn') {
-// 				button.className = `check-btn ${color}-button`;  
-// 				} else if (item === 'delete-btn') {
-// 					button.className = `delete-btn ${color}-button`; 
-// 				} else if (item === 'todo-btn') {
-// 					button.className = `todo-btn ${color}-button`;
-// 				}
-// 			});
-// 		});
-// 	}
-
-// }
-
-
-// Change this to your app / module / page path
 const TODO_API = "memento.memento.page.to_do.to_do";
 
 frappe.pages["to-do"].on_page_load = function (wrapper) {
-	wrapper.todo = new TodoComments(wrapper);
+	wrapper.todo = new Todo(wrapper);
 };
 
 frappe.pages["to-do"].on_page_show = function (wrapper) {
 	wrapper.todo && wrapper.todo.refresh();
 };
 
-class TodoComments {
+class Todo{
 	constructor(wrapper) {
 		this.page = frappe.ui.make_app_page({
 			parent: wrapper,
@@ -348,22 +20,10 @@ class TodoComments {
         this.task_id = "TSK-24-10-2026-30"
         this.doctype ="Tasks"
 		this.make();
+        this.make_filter();
 	}
 
 	make() {
-		this.page.add_field({
-			fieldname: "filter",
-			label: __("Show"),
-			fieldtype: "Select",
-			options: ["All", "Open", "Done"],
-			default: "All",
-			change: () => {
-				this.filter = this.page.fields_dict.filter.get_value() || "All";
-				this.render();
-			},
-		});
-		this.page.set_secondary_action(__("Refresh"), () => this.load(), "refresh");
-
 		this.$wrap = $(`
 			<div class="tc-wrap">
 				<div class="tc-list"></div>
@@ -398,7 +58,46 @@ class TodoComments {
 			const name = $(e.currentTarget).closest(".tc-item").data("name");
 			frappe.confirm(__("Delete this todo?"), () => this.remove(name));
 		});
+
+        this.$list.on("click", ".tc-edit", (e) => {
+            const $item = $(e.currentTarget).closest(".tc-item");
+            this.start_edit($item.data("name"), $item);
+        });
 	}
+
+    // make_filter() {
+    //     this.page.show_actions_menu();
+    //     ["All", "Open", "Done"].forEach((f) => {
+    //         this.page.add_actions_menu_item(__(f), () => this.set_filter(f), true);
+    //     });
+    // }
+
+    make_filter() {
+        this.filter = "All";
+        const field = this.page.add_field({
+            fieldname: "filter",
+            label: __("Show"),
+            fieldtype: "Select",
+            options: ["All", "Open", "Done"],
+            default: "All",
+            change: () => {
+                this.filter = field.get_value() || "All";
+                this.render();
+            },
+        });
+        this.filter_field = field;
+
+        // move it next to the top-right buttons, and hide the now-empty filter bar
+        $(field.wrapper).addClass("tc-filter-field").prependTo(this.page.page_actions);
+        this.page.page_form.hide();
+    }
+
+    set_filter(value) {
+        this.filter = value;
+        this.items && this.render();
+    }
+
+    
 
 	resolve_ref() {
 		// /app/todo-comments            -> your own list (on your User record)
@@ -408,7 +107,7 @@ class TodoComments {
 		this.ref = mine
 			? { dt: "User", dn: frappe.session.user }
 			: { dt: route[1], dn: route[2] };
-		this.page.set_title(mine ? __("My Todos") : `${__("Todos")}: ${this.ref.dn}`);
+		this.page.set_title(mine ? __("My ToDo") : `${__("Todos")}: ${this.ref.dn}`);
         // this.task_id = "TSK-24-10-2026-30"
         // this.doctype ="Tasks" 
 
@@ -475,7 +174,15 @@ class TodoComments {
 						${frappe.utils.escape_html(r.full_name)} · ${frappe.datetime.comment_when(r.creation)}${done_on}
 					</div>
 				</div>
-				<button class="btn btn-xs btn-link tc-del" title="${__("Delete")}">&times;</button>
+                <div class="tc-actions">
+                    <button class="btn btn-xs btn-link tc-del" title="${__("Delete")}">&times;</button>
+                    <button class="btn btn-xs btn-link tc-edit" title="${__("Edit")}">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+                        </svg>
+                    </button>
+                </div>
 			</div>`;
 	}
 
@@ -497,6 +204,7 @@ class TodoComments {
 				if (this.filter === "Done") {
 					this.page.fields_dict.filter.set_value("All");
 				}
+                // if (this.filter !== "All") this.set_filter("All");
 				this.render(true);
 			});
 	}
@@ -517,6 +225,48 @@ class TodoComments {
 				this.render();
 			});
 	}
+
+
+    start_edit(name, $item) {
+        const item = this.items.find((i) => i.name === name);
+        if (!item || $item.find(".tc-edit-box").length) return;
+
+        const $box = $(`<textarea class="form-control tc-edit-box" rows="2"></textarea>`).val(item.text);
+        $item.find(".tc-text").hide().after($box);
+        $box.focus();
+
+        let finished = false;
+        const finish = (save) => {
+            if (finished) return;
+            finished = true;
+            const text = $box.val().trim();
+            if (save && text && text !== item.text) this.save_edit(item, text);
+            else this.render();
+        };
+
+        $box.on("keydown", (e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                finish(true);
+            } else if (e.key === "Escape") {
+                finish(false);
+            }
+        });
+        $box.on("blur", () => finish(true));
+    }
+
+    save_edit(item, text) {
+        const old = item.text;
+        item.text = text;
+        this.render();
+        frappe
+            .call({ method: `${TODO_API}.update_todo`, args: { name: item.name, todo: text } })
+            .catch(() => {
+                item.text = old;
+                this.render();
+            });
+    }
+
 
 	remove(name) {
 		frappe.call({ method: `${TODO_API}.delete_todo`, args: { name } }).then(() => {

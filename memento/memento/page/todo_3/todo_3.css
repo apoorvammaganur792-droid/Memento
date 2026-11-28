@@ -2,11 +2,23 @@
 /* Main two-column layout */
 
 /* this is for todo-icon which is prepended on frappe's .container .page-head-content */
-[data-page-route="todo-2"] {
+[data-page-route="todo-3"] {
     --todo-border: var(--border-color);
     --todo-muted: var(--text-muted);
     --todo-bg: var(--card-bg);
     --todo-primary: var(--primary);
+}
+
+.todo-header-icon {
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--todo-border);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-right: 7px;
 }
 
 .todo-layout {
