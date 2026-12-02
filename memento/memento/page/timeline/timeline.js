@@ -12,30 +12,102 @@ frappe.pages["timeline"].on_page_load = function (wrapper) {
         title: "Daily Timeline",
         single_column: true,
     });
+    frappe.pages["timeline"].on_page_show = function (wrapper) {
+        const page = wrapper.timeline_page;
+
+        if (!page) return;
+
+        const route = frappe.get_route();
+        const taskId = route[1];
+
+        if (!taskId) return;
+        task = taskId;
+        loadTaskLogByDate(new Date());
+
+        // Reset old heading immediately
+        page.set_title(__("Daily Timeline"));
+
+        frappe.db.get_value("Tasks", taskId, "task_name")
+            .then((r) => {
+                if (r.message && r.message.task_name) {
+                    page.set_title(__(r.message.task_name));
+                }
+            });
+    };
+    async function refreshTimeline(wrapper) {
+        const route = frappe.get_route();
+        const options = frappe.route_options || {};
+
+        // Always prefer the current task ID from navigation
+        const taskId = options.task_id || route[1];
+
+        if (!taskId) {
+            console.warn("Task ID not found in current route");
+            return;
+        }
+
+        console.log("Refreshing Timeline for:", taskId);
+
+        const page = wrapper.timeline_page;
+
+        // Immediately reset the old heading
+        page.set_title(__("Daily Timeline"));
+
+        try {
+            const response = await frappe.db.get_value(
+                "Tasks",
+                taskId,
+                "task_name"
+            );
+
+            if (response.message && response.message.task_name) {
+                page.set_title(__(response.message.task_name));
+            }
+
+            // Keep the current task ID for the existing Task Log code
+            sessionStorage.setItem("timeline_task_id", taskId);
+
+        } catch (error) {
+            console.error("Unable to refresh Timeline:", error);
+        }
+    }
+    wrapper.timeline_page = page;
+    console.log("Timeline route:", frappe.get_route());
+    $(document).on("click", ".scroll-to-top", function (e) {
+        e.preventDefault();
+
+        document.scrollingElement.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    });
 
     const options = frappe.route_options || {};
-    console.log("route_options", options);
-    // const { date, task } = options;
+    const route = frappe.get_route();
 
     const date = options.date || frappe.datetime.nowdate();
-    const task = options.task_id || null;
-    // clear so stale data doesn't leak into next visit
-    frappe.route_options = null;
-    console.log("date", date);
-    console.log("task", task);
 
-    frappe.db.get_value('Tasks',task,["task_name","project"])
-        .then(r => {
-            if (r.message) {
-                const task_name = r.message.task_name
-                const project = r.message.project
-                // console.log("project",project)
-                this.page.set_title(__(task_name, project));
-            }
-        })
+    let task = options.task_id || frappe.get_route()[1] || null;
+    // Set heading using Task Name
+    if (task) {
+        frappe.db.get_value("Tasks", task, "task_name")
+            .then(r => {
+                if (r.message && r.message.task_name) {
+                    page.set_title(__(r.message.task_name));
+                }
+            });
+    }
+    $(".page-container, .layout-main-section").css({
+        "background-color": "#ffffff",
+        "min-height": "100vh"
+    });
 
-    $(".page-container").css("background-color", "#ffffff");
     $("body").css("background-color", "#ffffff");
+
+    $(page.body).css({
+        "background-color": "#ffffff",
+        "min-height": "100vh"
+    });
 
     $(page.body).html(`
         <div style="display: flex; gap: 20px; padding: 15px;">
@@ -71,8 +143,11 @@ frappe.pages["timeline"].on_page_load = function (wrapper) {
             method: "frappe.client.get_list",
             args: {
                 doctype: "Task Log",
-                filters: {today: dateStr},
-                fields: ["name", "today"],
+                filters: {
+                    today: dateStr,
+                    task_id: task
+                },
+                fields: ["name", "today", "task_id"],
                 limit: 1,
             },
         });
@@ -150,8 +225,12 @@ frappe.pages["timeline"].on_page_load = function (wrapper) {
             meta: frappe.get_meta("Task Log"),
             perm: frappe.perm.get_perm("Task Log"),
 
+            sidebar: {
+                refresh_comments_count: () => {}
+            },
+
             get_docinfo: function () {
-            return frappe.model.docinfo["Task Log"]?.[taskLogName] || {};
+                return frappe.model.docinfo["Task Log"]?.[taskLogName] || {};
             },
 
             get_field: () => null,

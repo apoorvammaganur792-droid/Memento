@@ -131,6 +131,19 @@ class Projects {
 						);
 						break;
 				}
+				// Sort projects by priority: High → Medium → Low
+				const priorityOrder = {
+					high: 1,
+					medium: 2,
+					low: 3
+				};
+
+				filteredProjects = [...filteredProjects].sort((a, b) => {
+					const priorityA = priorityOrder[String(a.priority_level || "").toLowerCase()] || 4;
+					const priorityB = priorityOrder[String(b.priority_level || "").toLowerCase()] || 4;
+
+					return priorityA - priorityB;
+				});
 
 				if (filteredProjects.length === 0) {
 					console.log("no task found");
@@ -211,9 +224,8 @@ class Projects {
                     </button>
 
                     <span class="project-time">
-                        ${this.formatDateTime(p.start_date)} -
-                        ${this.formatDateTime(p.end_date)}
-                    </span>
+						${this.getProjectDateDisplay(p)}
+					</span>
 
                     <!-- hidden from the card, handler kept in deleteProject()
                     <button
@@ -1165,6 +1177,36 @@ class Projects {
 			month: "long",
 			day: "numeric",
 		});
+	}
+
+	getProjectDateDisplay(project) {
+
+    // Completed project: show total duration
+		if (this.normStatus(project.status) === "completed") {
+
+			if (!project.total_duration) {
+				return "Duration unavailable";
+			}
+
+			const totalSeconds = Number(project.total_duration);
+
+			if (isNaN(totalSeconds)) {
+				return "Duration unavailable";
+			}
+
+			const days = Math.floor(totalSeconds / 86400);
+			const hours = Math.floor((totalSeconds % 86400) / 3600);
+			const minutes = Math.floor((totalSeconds % 3600) / 60);
+
+			return `${days}Days ${hours}hr, ${minutes}min`;
+		}
+
+		// Other statuses: show project start date
+		if (!project.project_start_time) {
+			return "Start date not set";
+		}
+
+		return this.formatDate(project.project_start_time);
 	}
 
 	formatDateTime(dateTimeStr) {
